@@ -49,10 +49,23 @@
       color: var(--muted);
       font-size: 0.95rem;
     }
-    <div style="display:flex; gap:8px; flex-wrap:wrap;">
-  <a class="channel-link" href="https://www.youtube.com/@myfisilti" target="_blank" rel="noopener">YouTube Kanalı (@myfisilti)</a>
-  <a class="channel-link" href="./about.html">Hakkımızda</a>
-</div>
+    .header-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .channel-link {
+      text-decoration: none;
+      color: var(--gold);
+      border: 1px solid var(--line);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-family: system-ui, sans-serif;
+      font-size: 0.86rem;
+    }
+    .channel-link:hover {
+      background: rgba(201, 168, 106, 0.13);
+    }
     .studio {
       display: grid;
       grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.95fr);
@@ -212,13 +225,16 @@
         <h1>FISILTI</h1>
         <p>Sağdaki kapaktan seç — büyük sahnede dinle ve sözünü oku</p>
       </div>
-      <a class="channel-link" href="https://www.youtube.com/@myfisilti" target="_blank" rel="noopener">YouTube Kanalı (@myfisilti)</a>
+      <div class="header-links">
+        <a class="channel-link" href="https://www.youtube.com/@myfisilti" target="_blank" rel="noopener">YouTube Kanalı (@myfisilti)</a>
+        <a class="channel-link" href="./about.html">Hakkımızda</a>
+      </div>
     </header>
 
     <main class="studio">
       <section class="stage" aria-live="polite">
         <div class="stage-cover-wrap" id="stageCoverBtn" title="Çal / Duraklat">
-          <img id="stageImg" src="./cover/dualarda_bulusalim.jpg" alt="Dualarda Buluşalım" />
+          <img id="stageImg" src="./covers/dualarda_bulusalim.jpg" alt="Dualarda Buluşalım" />
         </div>
         <div class="stage-body">
           <div class="stage-head">
@@ -300,7 +316,7 @@
       activeIndex = index;
       syncActiveCard();
 
-      stageImg.src = urlFor("cover", track.coverFile);
+      stageImg.src = urlFor("covers", track.coverFile);
       stageImg.alt = track.title;
       stageTitle.textContent = track.title;
       stageNote.textContent = track.note;
@@ -353,7 +369,7 @@
       btn.type = "button";
       btn.className = "thumb" + (idx === 0 ? " active" : "");
       btn.innerHTML = `
-        <img src="${urlFor("cover", track.coverFile)}" alt="${track.title}" loading="lazy" />
+        <img src="${urlFor("covers", track.coverFile)}" alt="${track.title}" loading="lazy" />
         <div class="thumb-meta">
           <div class="thumb-title">${track.title}</div>
           <div class="thumb-note">${track.note}</div>
