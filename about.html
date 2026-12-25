@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hakkımızda — Fısıltı</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --panel: #121722;
+      --ink: #efe9dc;
+      --muted: #a69d8b;
+      --gold: #c9a86a;
+      --line: rgba(201, 168, 106, 0.24);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #182032 0%, var(--bg) 62%);
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+      min-height: 100vh;
+    }
+    .wrap {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 40px 20px 80px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 20px;
+      margin-bottom: 32px;
+    }
+    .brand {
+      margin: 0;
+      font-weight: normal;
+      letter-spacing: 0.16em;
+      font-size: 1.8rem;
+      color: var(--gold);
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-family: system-ui, sans-serif;
+    }
+    .btn, .lang-btn {
+      text-decoration: none;
+      color: var(--gold);
+      background: transparent;
+      border: 1px solid var(--line);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .lang-btn.active, .btn:hover, .lang-btn:hover {
+      background: rgba(201, 168, 106, 0.15);
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 28px;
+      display: grid;
+      gap: 20px;
+    }
+    h2 {
+      margin: 0;
+      font-weight: normal;
+      font-size: 1.5rem;
+      color: var(--gold);
+    }
+    p {
+      margin: 0;
+      line-height: 1.75;
+      font-size: 1.03rem;
+    }
+    .muted { color: var(--muted); }
+    .support-box {
+      border-top: 1px dashed var(--line);
+      padding-top: 20px;
+      display: grid;
+      gap: 12px;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+    .actions .btn { border-radius: 8px; padding: 10px 18px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1 class="brand">FISILTI</h1>
+      <div class="controls">
+        <button class="lang-btn active" id="btnTr" type="button">Türkçe</button>
+        <button class="lang-btn" id="btnEn" type="button">English</button>
+        <a class="btn" id="backLink" href="./index.html">Ana Sayfa</a>
+      </div>
+    </header>
+
+    <main class="card">
+      <h2 id="title">Hakkımızda</h2>
+      <p id="p1"></p>
+      <p id="p2" class="muted"></p>
+
+      <div class="support-box">
+        <h2 id="supportTitle">Bize Nasıl Destek Olabilirsiniz?</h2>
+        <p id="p3"></p>
+        <div class="actions">
+          <a class="btn" id="ytSubBtn" href="https://www.youtube.com/@myfisilti?sub_confirmation=1" target="_blank" rel="noopener">YouTube Kanalına Abone Ol</a>
+          <a class="btn" id="ytVisitBtn" href="https://www.youtube.com/@myfisilti" target="_blank" rel="noopener">@myfisilti'yi Ziyaret Et</a>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const copy = {
+      tr: {
+        htmlLang: "tr",
+        pageTitle: "Hakkımızda — Fısıltı",
+        back: "Ana Sayfa",
+        title: "Hakkımızda",
+        p1: "Fısıltı, ilahi ve dinî ezgileri sade bir dinleme alanı ve söz metinleriyle bir araya getiren bağımsız bir duraktır. Çalışmalarımızın ana yuvası YouTube kanalımız @myfisilti'dir; bu sayfa ise parçaları kapaklarıyla birlikte dinleyebilmeniz ve sözlerini takip edebilmeniz için hazırlanmıştır.",
+        p2: "Amacımız gürültüden uzak, dingin bir atmosferde farklı dillerdeki ezgileri aynı çatıda buluşturmaktır.",
+        supportTitle: "Bize Nasıl Destek Olabilirsiniz?",
+        p3: "Yeni ilahilerin ve metinlerin düzenli olarak gelebilmesi için en doğrudan destek YouTube kanalımıza abone olmak, beğendiğiniz parçaları paylaşmak ve yorumlarda düşüncelerinizi bırakmaktır.",
+        subBtn: "YouTube Kanalına Abone Ol",
+        visitBtn: "@myfisilti'yi Ziyaret Et"
+      },
+      en: {
+        htmlLang: "en",
+        pageTitle: "About — Fısıltı",
+        back: "Home",
+        title: "About Us",
+        p1: "Fısıltı is an independent space bringing peaceful nasheeds and spiritual chants together with their lyrics. The home of our releases is our YouTube channel, @myfisilti; this site lets you listen alongside the cover art and read each track's words in one calm place.",
+        p2: "Our goal is to gather multilingual pieces in a quiet, unhurried setting free from distractions.",
+        supportTitle: "How You Can Support",
+        p3: "The most direct way to support new releases and lyrics is to subscribe to our YouTube channel, share the tracks that resonate with you, and leave a comment.",
+        subBtn: "Subscribe on YouTube",
+        visitBtn: "Visit @myfisilti"
+      }
+    };
+
+    const els = {
+      title: document.getElementById("title"),
+      p1: document.getElementById("p1"),
+      p2: document.getElementById("p2"),
+      supportTitle: document.getElementById("supportTitle"),
+      p3: document.getElementById("p3"),
+      backLink: document.getElementById("backLink"),
+      ytSubBtn: document.getElementById("ytSubBtn"),
+      ytVisitBtn: document.getElementById("ytVisitBtn"),
+      btnTr: document.getElementById("btnTr"),
+      btnEn: document.getElementById("btnEn")
+    };
+
+    function setLang(lang) {
+      const c = copy[lang] || copy.tr;
+      document.documentElement.lang = c.htmlLang;
+      document.title = c.pageTitle;
+      els.backLink.textContent = c.back;
+      els.title.textContent = c.title;
+      els.p1.textContent = c.p1;
+      els.p2.textContent = c.p2;
+      els.supportTitle.textContent = c.supportTitle;
+      els.p3.textContent = c.p3;
+      els.ytSubBtn.textContent = c.subBtn;
+      els.ytVisitBtn.textContent = c.visitBtn;
+      els.btnTr.classList.toggle("active", lang === "tr");
+      els.btnEn.classList.toggle("active", lang === "en");
+    }
+
+    els.btnTr.addEventListener("click", () => setLang("tr"));
+    els.btnEn.addEventListener("click", () => setLang("en"));
+    setLang("tr");
+  </script>
+</body>
+</html>
