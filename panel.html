@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Fısıltı Kontrol Paneli</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, sans-serif;
+      background: #0d1117; color: #e6edf3;
+    }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 20px; background: #161b22; border-bottom: 1px solid #30363d;
+    }
+    header h1 { margin: 0; font-size: 18px; color: #d2a85b; letter-spacing: 1px; }
+    .btn {
+      padding: 8px 14px; border: 1px solid #30363d; border-radius: 6px;
+      background: #21262d; color: #e6edf3; cursor: pointer; font-weight: 600;
+    }
+    .btn:hover { background: #30363d; }
+    .btn-primary { background: #238636; border-color: #2ea043; }
+    .btn-primary:hover { background: #2ea043; }
+    .btn-danger { background: #b62324; border-color: #da3633; }
+    .grid {
+      display: grid; grid-template-columns: 280px 1fr 380px;
+      height: calc(100vh - 57px);
+    }
+    .col { padding: 16px; overflow-y: auto; border-right: 1px solid #30363d; }
+    .col:last-child { border-right: none; }
+    .track-item {
+      display: flex; gap: 10px; align-items: center; padding: 8px;
+      background: #161b22; border: 1px solid #30363d; border-radius: 8px; margin-bottom: 8px;
+    }
+    .track-item img { width: 48px; height: 48px; object-fit: cover; border-radius: 6px; }
+    .track-info { flex: 1; min-width: 0; }
+    .track-info b { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .track-info small { color: #8b949e; font-size: 11px; }
+    label { display: block; font-size: 12px; color: #8b949e; margin: 12px 0 4px; }
+    input[type="text"], textarea {
+      width: 100%; padding: 8px 10px; border-radius: 6px;
+      border: 1px solid #30363d; background: #0d1117; color: #e6edf3; font-family: inherit;
+    }
+    textarea { min-height: 180px; resize: vertical; line-height: 1.5; }
+    .file-box {
+      padding: 10px; border: 1px solid #30363d; border-radius: 6px;
+      background: #161b22; margin-top: 4px;
+    }
+    .preview-card {
+      background: #161b22; border: 1px solid #30363d; border-radius: 12px; overflow: hidden;
+    }
+    .preview-card img { width: 100%; height: 210px; object-fit: cover; background: #0d1117; }
+    .preview-body { padding: 14px; }
+    .preview-title { font-size: 20px; font-weight: 700; margin: 0 0 4px; }
+    .preview-sub { color: #8b949e; font-size: 13px; margin-bottom: 12px; }
+    .preview-lyrics {
+      white-space: pre-wrap; font-size: 13px; line-height: 1.6;
+      color: #c9d1d9; border-top: 1px solid #30363d; padding-top: 12px; margin-top: 12px;
+    }
+    #msg { font-size: 12px; color: #7ee787; margin-left: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>FISILTI — KONTROL PANELİ</h1>
+      <span id="msg"></span>
+    </div>
+    <div>
+      <button class="btn" onclick="resetForm()">+ Yeni İlahi</button>
+      <button class="btn btn-primary" onclick="publishGit()">GitHub'a Yayınla</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="col">
+      <h3 style="margin-top:0">Kayıtlar (<span id="count">0</span>)</h3>
+      <div id="trackList"></div>
+    </div>
+
+    <div class="col">
+      <h3 style="margin-top:0">Ekle / Düzenle</h3>
+      <input type="hidden" id="existing_cover" />
+      <input type="hidden" id="existing_audio" />
+
+      <label>Kısa Ad / Dosya Adı (boşluksuz, örn: dualarda_bulusalim)</label>
+      <input type="text" id="slug" oninput="updatePreview()" />
+
+      <label>Başlık</label>
+      <input type="text" id="title" oninput="updatePreview()" />
+
+      <label>Alt Başlık / Tür</label>
+      <input type="text" id="subtitle" placeholder="Örn: İlahi & Dinî Ezgi" oninput="updatePreview()" />
+
+      <label>Süre (ses seçilince otomatik dolar)</label>
+      <input type="text" id="duration" placeholder="3:22" oninput="updatePreview()" />
+
+      <label>YouTube Linki</label>
+      <input type="text" id="youtube" placeholder="https://youtube.com/..." />
+
+      <label>Resim Yükleme Alanı (Kapak Görseli)</label>
+      <div class="file-box">
+        <input type="file" id="coverFile" accept="image/*" onchange="handleCover(this)" />
+      </div>
+
+      <label>Ses Yükleme Alanı (MP3 / WAV)</label>
+      <div class="file-box">
+        <input type="file" id="audioFile" accept="audio/*" onchange="handleAudio(this)" />
+      </div>
+
+      <label>Yazı Ekleme Alanı (Sözler)</label>
+      <textarea id="lyrics" placeholder="Sözleri buraya yaz veya yapıştır..." oninput="updatePreview()"></textarea>
+
+      <div style="margin-top:14px; display:flex; gap:8px;">
+        <button class="btn btn-primary" onclick="saveTrack()">Kaydet</button>
+        <button class="btn" onclick="resetForm()">Temizle</button>
+      </div>
+    </div>
+
+    <div class="col">
+      <h3 style="margin-top:0">Canlı Önizleme</h3>
+      <div class="preview-card">
+        <img id="prevImg" src="" alt="Kapak önizleme" />
+        <div class="preview-body">
+          <div class="preview-title" id="prevTitle">Başlık</div>
+          <div class="preview-sub" id="prevSub">Alt Başlık • 0:00</div>
+          <audio id="prevAudio" controls style="width:100%"></audio>
+          <div class="preview-lyrics" id="prevLyrics">Sözler burada görünecek...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let coverB64 = "", coverName = "", audioB64 = "", audioName = "";
+
+    async function loadTracks() {
+      const res = await fetch("/api/tracks");
+      const tracks = await res.json();
+      document.getElementById("count").textContent = tracks.length;
+      const list = document.getElementById("trackList");
+      list.innerHTML = "";
+      tracks.forEach(t => {
+        const div = document.createElement("div");
+        div.className = "track-item";
+        div.innerHTML = `
+          <img src="${t.cover || ''}" onerror="this.style.visibility='hidden'" />
+          <div class="track-info">
+            <b>${t.title}</b>
+            <small>${t.subtitle || ''} ${t.duration || ''}</small>
+          </div>
+          <button class="btn" onclick='editTrack(${JSON.stringify(t).replace(/'/g, "&#39;")})'>Düzenle</button>
+          <button class="btn btn-danger" onclick="deleteTrack('${t.slug}')">Sil</button>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function editTrack(t) {
+      document.getElementById("slug").value = t.slug || "";
+      document.getElementById("title").value = t.title || "";
+      document.getElementById("subtitle").value = t.subtitle || "";
+      document.getElementById("duration").value = t.duration || "";
+      document.getElementById("youtube").value = t.youtube || "";
+      document.getElementById("lyrics").value = t.lyrics_text || "";
+      document.getElementById("existing_cover").value = t.cover || "";
+      document.getElementById("existing_audio").value = t.audio || "";
+      coverB64 = ""; audioB64 = "";
+      document.getElementById("prevImg").src = t.cover || "";
+      document.getElementById("prevAudio").src = t.audio || "";
+      updatePreview();
+    }
+
+    function resetForm() {
+      ["slug","title","subtitle","duration","youtube","lyrics","existing_cover","existing_audio"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      document.getElementById("coverFile").value = "";
+      document.getElementById("audioFile").value = "";
+      coverB64 = ""; audioB64 = "";
+      document.getElementById("prevImg").src = "";
+      document.getElementById("prevAudio").src = "";
+      updatePreview();
+    }
+
+    function handleCover(input) {
+      const file = input.files[0];
+      if (!file) return;
+      coverName = file.name;
+      const reader = new FileReader();
+      reader.onload = e => {
+        coverB64 = e.target.result;
+        document.getElementById("prevImg").src = coverB64;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleAudio(input) {
+      const file = input.files[0];
+      if (!file) return;
+      audioName = file.name;
+      const reader = new FileReader();
+      reader.onload = e => {
+        audioB64 = e.target.result;
+        const a = document.getElementById("prevAudio");
+        a.src = audioB64;
+        a.onloadedmetadata = () => {
+          const m = Math.floor(a.duration / 60);
+          const s = String(Math.floor(a.duration % 60)).padStart(2, "0");
+          document.getElementById("duration").value = `${m}:${s}`;
+          updatePreview();
+        };
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function updatePreview() {
+      document.getElementById("prevTitle").textContent = document.getElementById("title").value || "Başlık";
+      const sub = document.getElementById("subtitle").value || "Alt Başlık";
+      const dur = document.getElementById("duration").value || "0:00";
+      document.getElementById("prevSub").textContent = `${sub} • ${dur}`;
+      document.getElementById("prevLyrics").textContent = document.getElementById("lyrics").value || "Sözler burada görünecek...";
+    }
+
+    async function saveTrack() {
+      const slug = document.getElementById("slug").value.trim();
+      const title = document.getElementById("title").value.trim();
+      if (!slug || !title) { alert("Kısa Ad ve Başlık zorunlu."); return; }
+
+      const payload = {
+        slug, title,
+        subtitle: document.getElementById("subtitle").value.trim(),
+        duration: document.getElementById("duration").value.trim(),
+        youtube: document.getElementById("youtube").value.trim(),
+        lyrics: document.getElementById("lyrics").value,
+        existing_cover: document.getElementById("existing_cover").value,
+        existing_audio: document.getElementById("existing_audio").value,
+        cover_b64: coverB64, cover_name: coverName,
+        audio_b64: audioB64, audio_name: audioName
+      };
+
+      const res = await fetch("/api/save_track", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const out = await res.json();
+      if (out.status === "ok") {
+        document.getElementById("msg").textContent = "Kaydedildi.";
+        loadTracks();
+      }
+    }
+
+    async function deleteTrack(slug) {
+      if (!confirm(slug + " silinsin mi?")) return;
+      await fetch("/api/delete_track", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ slug })
+      });
+      loadTracks();
+    }
+
+    async function publishGit() {
+      document.getElementById("msg").textContent = "Gönderiliyor...";
+      const res = await fetch("/api/publish", { method: "POST" });
+      const out = await res.json();
+      document.getElementById("msg").textContent = out.message;
+    }
+
+    loadTracks();
+  </script>
+</body>
+</html>
