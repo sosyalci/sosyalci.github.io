@@ -223,7 +223,6 @@
     <header>
       <div class="brand">
         <h1>FISILTI</h1>
-        <p>Sağdaki kapaktan seç — büyük sahnede dinle ve sözünü oku</p>
       </div>
       <div class="header-links">
         <a class="channel-link" href="https://www.youtube.com/@myfisilti" target="_blank" rel="noopener">YouTube Kanalı (@myfisilti)</a>
@@ -275,6 +274,7 @@
       { key: "loved_you_o_prophet_muhammad", audioFile: "loved_you_o_prophet_muhammad.mp3", coverFile: "loved_you_o_prophet_muhammad.jpg", lyricsFile: "loved_you_o_prophet_muhammad.txt", title: "I Loved You, O Prophet Muhammad", note: "Sevdim Seni Ey Peygamberim · 3:44", url: "https://youtu.be/gnNpfJ-6JrU" },
       { key: "he_gives_though_unseen", audioFile: "he_gives_unseen.mp3", coverFile: "he_gives_unseen.jpg", lyricsFile: "he_gives_unseen.txt", title: "He Gives, Though Unseen", note: "Peaceful Spiritual Nasheed · 3:17", url: "https://youtu.be/Ocr3pN-V4k0" }
     ];
+    try { const x = new XMLHttpRequest(); x.open("GET", "panel.json?v=" + Date.now(), false); x.send(); if (x.status === 200) tracks.push(...JSON.parse(x.responseText)); } catch (e) {}
 
     const urlFor = (folder, fileName) => encodeURI(`./${folder}/${fileName}`);
 
